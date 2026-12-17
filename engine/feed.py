@@ -121,9 +121,10 @@ def quota_delay(headers, status=None):
 
 def fetch(start,end,key):
     global _next_request
-    bounds(start,end)
+    _, last = bounds(start,end)
     if not key: raise RuntimeError('FOOTBALL_DATA_TOKEN is required')
-    req=Request('https://api.football-data.org/v4/matches?'+urlencode({'dateFrom':start,'dateTo':end}),headers={'Accept':'application/json'})
+    # Internal date bounds are inclusive; Football-Data v4 dateTo is exclusive.
+    req=Request('https://api.football-data.org/v4/matches?'+urlencode({'dateFrom':start,'dateTo':str(last+timedelta(days=1))}),headers={'Accept':'application/json'})
     req.add_unredirected_header('X-Auth-Token',key)
     with _request_lock:
         time.sleep(max(0,_next_request-time.monotonic()))
